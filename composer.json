@@ -1,0 +1,18 @@
+{
+  "name": "ridebuilder/affiliate",
+  "description": "Server-side SDK for RideBuilder FirstParty affiliate tracking: capture click_id and send checkout/return postbacks.",
+  "type": "library",
+  "license": "proprietary",
+  "keywords": ["ridebuilder", "affiliate", "attribution", "postback"],
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "suggest": {
+    "psr/http-client-implementation": "Inject your own PSR-18 HTTP client instead of the built-in cURL transport"
+  },
+  "autoload": {
+    "psr-4": { "RideBuilder\\Affiliate\\": "src/" }
+  }
+}
