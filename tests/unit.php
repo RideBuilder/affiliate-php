@@ -117,6 +117,14 @@ $reg = $c->register();
 check($reg->integrationId === 'int_abc' && $t->calls[0]['body']['type'] === 'php_sdk' && $t->calls[0]['body']['environment'] === 'sandbox', 'register identity php_sdk');
 check($t->calls[0]['body']['capabilities'] === ['click_capture', 'order_events', 'refund_events'], 'default capabilities');
 
+// clientType/clientVersion override the reported identity (used by the WooCommerce plugin)
+$t = null;
+$c = new RideBuilderClient(apiKey: 'k', clientType: 'woocommerce_plugin', clientVersion: '1.2.3', transport: ($t = new RecordingTransport([['status' => 200, 'body' => ['integrationId' => 'int_x', 'status' => 'connected']], ['status' => 200, 'body' => ['ok' => true]]])));
+$c->register();
+$c->heartbeat();
+check($t->calls[0]['body']['type'] === 'woocommerce_plugin' && $t->calls[0]['body']['version'] === '1.2.3', 'register identity override');
+check($t->calls[1]['body']['type'] === 'woocommerce_plugin' && $t->calls[1]['body']['version'] === '1.2.3', 'heartbeat identity override');
+
 $t = null;
 $c = new RideBuilderClient(apiKey: 'k', transport: ($t = new RecordingTransport([['status' => 200, 'body' => ['ok' => true]]])));
 $c->verify();

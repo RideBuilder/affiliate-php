@@ -21,7 +21,12 @@ final class RideBuilderClient
     private readonly string $baseUrl;
     private readonly string $environment;
     private readonly Transport $transport;
+    private readonly string $clientType;
+    private readonly string $clientVersion;
 
+    // clientType/clientVersion override the integration-protocol identity reported on register/heartbeat.
+    // They default to Sdk::TYPE/Sdk::version() so direct SDK users are unaffected; a plugin built on top
+    // (e.g. the WooCommerce plugin) passes its own identity so RideBuilder can tell installs apart.
     public function __construct(
         private readonly string $apiKey,
         ?string $baseUrl = null,
@@ -29,6 +34,8 @@ final class RideBuilderClient
         int $timeoutMs = 10000,
         string $environment = 'production',
         ?Transport $transport = null,
+        ?string $clientType = null,
+        ?string $clientVersion = null,
     ) {
         if (trim($apiKey) === '') {
             throw new RideBuilderException('apiKey must be a non-empty string', retryable: false);
@@ -36,6 +43,8 @@ final class RideBuilderClient
         $this->baseUrl = rtrim($baseUrl ?? self::DEFAULT_BASE_URL, '/');
         $this->environment = $environment === 'sandbox' ? 'sandbox' : 'production';
         $this->transport = $transport ?? new CurlTransport($timeoutMs);
+        $this->clientType = $clientType ?? Sdk::TYPE;
+        $this->clientVersion = $clientVersion ?? Sdk::version();
     }
 
     /** order_id is the server-side idempotency key, so a retried checkout never double-counts. */
@@ -86,9 +95,9 @@ final class RideBuilderClient
     public function register(?array $capabilities = null): RegisterResult
     {
         $res = $this->send('POST', '/integration/register', [
-            'type' => Sdk::TYPE,
+            'type' => $this->clientType,
             'environment' => $this->environment,
-            'version' => Sdk::version(),
+            'version' => $this->clientVersion,
             'capabilities' => $capabilities ?? Sdk::DEFAULT_CAPABILITIES,
         ]);
         $body = $res->json();
@@ -107,9 +116,9 @@ final class RideBuilderClient
     public function heartbeat(): HealthResult
     {
         $res = $this->send('POST', '/integration/heartbeat', [
-            'type' => Sdk::TYPE,
+            'type' => $this->clientType,
             'environment' => $this->environment,
-            'version' => Sdk::version(),
+            'version' => $this->clientVersion,
         ]);
         return new HealthResult(true, $res->status);
     }
