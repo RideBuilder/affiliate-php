@@ -60,7 +60,7 @@ function result_dict(string $call, $r): array
     };
 }
 
-$confDir = realpath(__DIR__ . '/../../conformance');
+$confDir = realpath(__DIR__ . '/../conformance');
 $files = glob($confDir . '/*.json');
 sort($files);
 

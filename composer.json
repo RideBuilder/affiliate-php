@@ -2,7 +2,12 @@
   "name": "ridebuilder/affiliate",
   "description": "Server-side SDK for RideBuilder FirstParty affiliate tracking: capture click_id and send checkout/return postbacks.",
   "type": "library",
-  "license": "proprietary",
+  "license": "MIT",
+  "homepage": "https://ridebuilder.com",
+  "support": {
+    "issues": "https://github.com/RideBuilder/affiliate-php/issues",
+    "source": "https://github.com/RideBuilder/affiliate-php"
+  },
   "keywords": ["ridebuilder", "affiliate", "attribution", "postback"],
   "require": {
     "php": ">=8.1",
